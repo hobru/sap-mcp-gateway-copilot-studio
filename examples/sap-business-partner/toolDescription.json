@@ -1,0 +1,56 @@
+{
+  "tools": [
+    {
+      "name": "get_A_BusinessPartner",
+      "description": "Searches SAP S/4HANA business partners (general data). Use filter, e.g. substringof('Contoso',BusinessPartnerFullName) or BusinessPartnerCategory eq '2'. Always set top (max. 20) and select only the fields you need.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "filter": { "type": "string", "description": "OData V2 filter expression, e.g. BusinessPartnerCategory eq '2'" },
+          "top": { "type": "integer", "minimum": 0, "description": "Show only the first n items (use 20 or less)" },
+          "skip": { "type": "integer", "minimum": 0, "description": "Skip the first n items" },
+          "select": { "type": "array", "items": { "type": "string" }, "description": "Properties to return, e.g. BusinessPartner, BusinessPartnerFullName, SearchTerm1" },
+          "orderby": { "type": "array", "items": { "type": "string" }, "description": "Order items by property values, e.g. BusinessPartnerFullName" }
+        }
+      }
+    },
+    {
+      "name": "get_A_BusinessPartner_BusinessPartner",
+      "description": "Reads one SAP S/4HANA business partner by its number: name, category, grouping, search terms and change information (LastChangedByUser, LastChangeDate).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "BusinessPartner": { "type": "string", "maxLength": 10, "description": "Business partner number, e.g. 10102" }
+        },
+        "required": ["BusinessPartner"]
+      }
+    },
+    {
+      "name": "patch_A_BusinessPartner_BusinessPartner",
+      "description": "Changes central data of one SAP S/4HANA business partner. Only the fields sent in requestBody.d are changed; all other fields stay as they are. For an organization's name use OrganizationBPName1 (BusinessPartnerFullName can't be set directly). Confirm the change with the user before calling this tool.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "BusinessPartner": { "type": "string", "maxLength": 10, "description": "Business partner number, e.g. 10102" },
+          "requestBody": {
+            "type": "object",
+            "description": "New property values in OData V2 format",
+            "properties": {
+              "d": {
+                "type": "object",
+                "properties": {
+                  "OrganizationBPName1": { "type": "string", "maxLength": 40, "description": "Name 1 of an organization" },
+                  "OrganizationBPName2": { "type": "string", "maxLength": 40, "description": "Name 2 of an organization" },
+                  "SearchTerm1": { "type": "string", "maxLength": 20, "description": "Search term 1" },
+                  "SearchTerm2": { "type": "string", "maxLength": 20, "description": "Search term 2" }
+                }
+              }
+            },
+            "required": ["d"]
+          }
+        },
+        "required": ["BusinessPartner", "requestBody"]
+      }
+    }
+  ]
+}
