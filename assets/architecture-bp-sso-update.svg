@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="1140" viewBox="0 0 1240 1140" style="max-width:100%;height:auto" role="img" aria-labelledby="title description" font-family="Segoe UI, Arial, sans-serif">
+  <title id="title">Part 8: full end-to-end SSO updates</title>
+  <desc id="description">XSUAA delegates sign-in to IAS and Microsoft Entra ID, then issues a user token. Copilot clients call the Integration Suite MCP server and OData API. The OData receiver handles CSRF and uses an OnPremise destination with Principal Propagation. Cloud Connector forwards a short-lived X.509 user certificate to S/4HANA, where reads and updates run as the mapped SAP user. A separate Basic Authentication destination is used only for design-time discovery.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#495057"/>
+    </marker>
+    <style>
+      text { fill: #000000; }
+      .title { font-size: 30px; font-weight: 700; }
+      .section { font-size: 19px; font-weight: 700; }
+      .heading { font-size: 20px; font-weight: 700; }
+      .body { font-size: 17px; }
+      .small { font-size: 15px; }
+      .edge { fill: none; stroke: #495057; stroke-width: 2; marker-end: url(#arrow); }
+      .signin { stroke-dasharray: 8 6; marker-start: url(#arrow); }
+      .box { stroke-width: 2; rx: 12; }
+    </style>
+  </defs>
+  <rect width="1240" height="1140" fill="#ffffff"/>
+  <text x="40" y="52" class="title">Part 8: full end-to-end SSO updates</text>
+  <text x="40" y="84" class="body">The signed-in user's identity reaches S/4HANA for reads and writes, not just the gateway.</text>
+
+  <text x="40" y="136" class="section">1. Sign-in: XSUAA delegates authentication; XSUAA issues the API token</text>
+  <rect x="40" y="170" width="300" height="130" class="box" fill="#E8DAEF" stroke="#5C2D91"/>
+  <text x="60" y="203" class="heading">BTP subaccount: XSUAA</text>
+  <text x="60" y="235" class="body">OAuth Authorization Code</text>
+  <text x="60" y="265" class="body">Issues the user access token</text>
+  <rect x="470" y="170" width="270" height="130" class="box" fill="#E8DAEF" stroke="#5C2D91"/>
+  <text x="490" y="203" class="heading">SAP IAS</text>
+  <text x="490" y="235" class="body">Trusted IdP of the subaccount</text>
+  <text x="490" y="265" class="body">Federated with Entra ID</text>
+  <rect x="870" y="170" width="320" height="130" class="box" fill="#CFE4FA" stroke="#0078D4"/>
+  <text x="890" y="203" class="heading">Microsoft Entra ID</text>
+  <text x="890" y="235" class="body">Authenticates the user</text>
+  <text x="890" y="265" class="body">MFA and Conditional Access</text>
+  <path d="M345 235 H465" class="edge signin"/>
+  <path d="M745 235 H865" class="edge signin"/>
+
+  <text x="40" y="365" class="section">2. Runtime: read and update as the real SAP user</text>
+  <rect x="380" y="390" width="810" height="360" class="box" fill="none" stroke="#5C2D91"/>
+  <text x="400" y="422" class="section">SAP Integration Suite / Integration Cell</text>
+  <rect x="40" y="460" width="280" height="160" class="box" fill="#CFE4FA" stroke="#0078D4"/>
+  <text x="60" y="495" class="heading">Copilot clients / Bruno</text>
+  <text x="60" y="528" class="body">Copilot Studio agent</text>
+  <text x="60" y="555" class="body">Microsoft 365 Copilot plugin</text>
+  <text x="60" y="588" class="small">XSUAA user token, not Entra token</text>
+  <path d="M35 540 H20 V320 H180 V305" class="edge signin"/>
+  <text x="40" y="342" class="small">OAuth sign-in / user token</text>
+  <rect x="410" y="460" width="270" height="130" class="box" fill="#E8DAEF" stroke="#5C2D91"/>
+  <text x="430" y="495" class="heading">MCP server: /bp-mcp</text>
+  <text x="430" y="528" class="body">XSUAA authentication</text>
+  <text x="430" y="558" class="body">API.invoke authorization</text>
+  <path d="M325 525 H405" class="edge"/>
+  <rect x="810" y="460" width="350" height="150" class="box" fill="#E8DAEF" stroke="#5C2D91"/>
+  <text x="830" y="495" class="heading">OData API: /api/bp-dest</text>
+  <text x="830" y="528" class="body">Trust upstream MCP authorization</text>
+  <text x="830" y="558" class="body">OData receiver handles CSRF</text>
+  <text x="830" y="588" class="small">GET + update (PATCH highly recommended)</text>
+  <path d="M685 525 H805" class="edge"/>
+  <rect x="810" y="650" width="350" height="70" class="box" fill="#E8DAEF" stroke="#5C2D91"/>
+  <text x="830" y="678" class="heading">Runtime destination: pm4-bp-ssl</text>
+  <text x="830" y="703" class="body">OnPremise / PrincipalPropagation</text>
+  <path d="M985 615 V645" class="edge"/>
+
+  <rect x="380" y="820" width="810" height="230" class="box" fill="none" stroke="#107C10"/>
+  <text x="400" y="852" class="section">On-premises network</text>
+  <rect x="810" y="880" width="350" height="140" class="box" fill="#DFF6DD" stroke="#107C10"/>
+  <text x="830" y="915" class="heading">SAP Cloud Connector</text>
+  <text x="830" y="948" class="body">Short-lived X.509 user certificate</text>
+  <text x="830" y="978" class="body">CN = user e-mail</text>
+  <text x="830" y="1005" class="small">Location ID: PM4-Sydney</text>
+  <path d="M985 725 V875" class="edge"/>
+  <text x="1000" y="788" class="small">Propagated user</text>
+  <rect x="410" y="880" width="310" height="140" class="box" fill="#DFF6DD" stroke="#107C10"/>
+  <text x="430" y="915" class="heading">S/4HANA: PM4 / client 400</text>
+  <text x="430" y="948" class="body">API_BUSINESS_PARTNER</text>
+  <text x="430" y="978" class="body">Mapped SAP user + authorizations</text>
+  <text x="430" y="1005" class="small">LastChangedByUser = real SAP user</text>
+  <path d="M805 950 H725" class="edge"/>
+  <text x="40" y="1087" class="body">No public SAP endpoint or shared runtime SAP user. Solid arrows: calls. Dashed arrows: sign-in / token exchange.</text>
+  <text x="40" y="1117" class="small">Design time only: pm4-bp uses Basic Authentication to discover the Gateway catalog; it is not the runtime destination.</text>
+</svg>
