@@ -1160,7 +1160,7 @@ Then reference it, either with `wiqd plugin add connector … --tool-description
 
 #### B.3a Add a skill (recommended)
 
-> ⚠️ **The *Upload* in the Copilot app (*Plugins → Add → Upload*) is not the right route for this plugin.** It's a **skill** upload, not an app package upload. A connector-only package is rejected (*must contain a 'SKILL.md' file*), and a full app package with the skill in `skills/<name>/` is rejected too, because the dialog expects `SKILL.md` at the root or in a single top-level folder. It doesn't import `manifest.json` and its connector. Use one of the routes in B.4 instead.
+> ⚠️ **Layout matters for the Cowork upload.** The initial connector-only ZIP was rejected (*must contain a 'SKILL.md' file*), as was a standard app package with the skill nested under `skills/<name>/`. The flat package in B.3b puts `SKILL.md` at the root alongside the manifest and connector files; the subsequent Cowork test installed both the skill and the connector (B.5). The standard app-package routes remain in B.4.
 
 ![Copilot: Plugins → Add → Upload](images/08/112-copilot-plugins-add-upload.png)
 
@@ -1185,6 +1185,24 @@ Without WIQD, create the folder yourself and add to `manifest.json`:
 
 #### B.3b Variant for the Copilot app upload (Plugins → Add → Upload)
 
+**Start from the downloadable sample:** [Cowork upload ZIP](../examples/sap-business-partner/sap-business-partner-cowork-upload.zip) · [standard app-package ZIP](../examples/sap-business-partner/sap-business-partner-app-package.zip) · [source and configuration instructions](../examples/sap-business-partner/README.md).
+
+Both ZIPs are **templates**. Extract the chosen ZIP and edit `manifest.json` before uploading:
+
+| Field | Placeholder | Replace with |
+|---|---|---|
+| `agentConnectors[0].toolSource.remoteMcpServer.mcpServerUrl` | `https://integration.example.com/bp-mcp` | Your deployed MCP URL (step 15.5) |
+| `agentConnectors[0].toolSource.remoteMcpServer.authorization.referenceId` | `YOUR_TEAMS_OAUTH_REFERENCE_ID` | Teams Developer Portal **OAuth client registration ID** (B.2), not the XSUAA client ID or secret |
+| `validDomains[0]` | `integration.example.com` | Your MCP hostname, without scheme or path |
+| Top-level `id` | `00000000-0000-4000-8000-000000000000` | A new app GUID; generate once with `[guid]::NewGuid().Guid` |
+| `developer` | Your organization / `https://example.com/...` | Your publisher name and actual support, privacy and terms URLs |
+
+Keep the new app GUID for later uploads and increment `version`. The OAuth registration's Teams app restriction must allow that GUID. **No live server URL, OAuth registration ID, client secret, token, or SAP password is included in the sample ZIPs.** The sample's update tool assumes that you chose the optional PATCH addition in step 14.3.
+
+Recompress the extracted **contents**, not the enclosing folder, with `manifest.json` and `SKILL.md` at the root. The [sample instructions](../examples/sap-business-partner/README.md) include a packaging command and a dependency-free Python script for rebuilding both layouts from source. Keep tenant-specific copies outside the repository.
+
+**If you already built your own WIQD package**, the equivalent flat-layout conversion is:
+
 The Copilot app's upload expects `SKILL.md` **at the ZIP root** (or in a single top-level folder). For this route, build a second, flat ZIP from the `build` folder (B.4 Option 1 must have run first): `SKILL.md` next to `manifest.json`, and the `agentSkills` entry removed, because it would point to a folder that no longer exists.
 
 ```powershell
@@ -1204,7 +1222,7 @@ Upload `sap-business-partner-copilot.zip` in **Copilot → Plugins → Add → U
 1. Under **Plugins → Added**, does the plugin show the SAP connector, or only the skill?
 2. Ask "Show me business partner 10102". If a sign-in prompt appears and the read tool runs, the connector came along. If Copilot answers without calling SAP, only the skill was imported; then use the admin center upload (B.4) for the connector.
 
-✅ **Result:** the upload is accepted, and Copilot uses the skill (*Using skills from sap-business-partner*, see B.5). Check in the tool permission card which plugin provides the tools (B.5).
+✅ **Result with the configured sample:** Cowork accepts the upload, offers a **Publish** dialog, and installs **SAP Business Partner** with the **SAP Business Partner - Integration Suite** connection. Step B.5 shows the update and the separate verification read.
 
 #### B.4 Option 1 – package by hand and upload (no provisioning)
 
@@ -1274,7 +1292,7 @@ Upload the ZIP. Who does what:
 
 > 💡 End users never need a CLI: the developer builds the ZIP once, the admin uploads it, and users add the plugin from the Plugins page like any other plugin. For a small test group, `wiqd plugin share --scope users --email …` puts it under *Shared with you* without an admin upload.
 
-> ⚠️ Not the Copilot app's own *Plugins → Add → Upload*: that dialog only accepts skills (B.3a).
+> ⚠️ For the Copilot app's own *Plugins → Cowork → Add → Upload*, use the **flat layout from B.3b**, not this standard app package with a nested skill folder.
 
 Optionally check the ZIP first in the [Developer Portal app package validation](https://dev.teams.microsoft.com/tools/store-validation) or with `wiqd plugin validate --mode package --package-file .\sap-business-partner.zip`.
 
@@ -1292,35 +1310,41 @@ wiqd plugin share --env dev --scope users --email <you@contoso.com>
 
 #### B.5 Test in Microsoft 365 Copilot
 
-The screenshots below illustrate skill use, sign-in, tool permissions and the confirmation flow. They are not an end-to-end verification of this plugin's MCP connection.
+The following Cowork test uses the configured sample from B.3b. It demonstrates the plugin connection, the `PATCH` update, and an **additional read after the update** to verify the saved data.
 
-**Read.** Ask *"show me 5 business partners"*. The example shows Copilot using the skill *sap-business-partner* and asking for permission to run the read tool `get_A_BusinessPartner` (**Allow once**, or allow always):
+**Upload and connect.** Open **Plugins → Cowork → Add → Upload**, select your configured flat ZIP, and choose **Only you** for the first test → **Publish**:
 
-![Copilot: using skills from sap-business-partner, permission for get_A_BusinessPartner](images/08/116-copilot-skill-used-tool-permission.png)
+![Cowork: publish the uploaded sample for Only you](images/08/123-cowork-publish-personal.png)
 
-The first time, Copilot asks you to connect. Select **Connect …** and pick the account of the Entra tenant behind IAS (here the `tws22` account):
+Open **SAP Business Partner** and connect **SAP Business Partner - Integration Suite**. Sign in through XSUAA → IAS → Entra ID. The plugin details then show **Connected**:
 
-![Copilot: sign in to connect the plugin](images/08/117-copilot-connect-sign-in.png)
+![Cowork: SAP Business Partner - Integration Suite connection is Connected](images/08/124-cowork-connector-connected.png)
 
-![Pick the tws22 account](images/08/118-copilot-pick-account.png)
+**Read first.** Start a **Cowork** conversation and ask:
 
-The example response shows five Business Partners, including *Last Changed By* = `HOBRUCHE` for 10102 and the search terms `HELLO` / `FROM COPILOT STUDIO`:
+> Show me the last 10 created business partners
 
-![Copilot: five business partners from SAP S/4HANA](images/08/119-copilot-five-business-partners.png)
+Cowork calls `get_A_BusinessPartner` with `top = 10`, orders by `CreationDate desc, CreationTime desc`, selects the relevant fields, and displays the partners. Approve the read if prompted.
 
-**Update with confirmation.** Ask to rename *Contoso - Copilot AG 130* to *Contoso - Copilot AG Live from Copiot* (with a typo). The example illustrates the intended interaction: read the partner first, show *current → new* with the SAP field `OrganizationBPName1`, and ask for confirmation. Copilot also asks whether *Copiot* is really meant:
+**Update with confirmation.** Choose a designated non-production partner and record its current values so you can restore them afterwards. In this example, partner `1000300` is a **person**. The request is:
 
-![Copilot: proposed change with confirmation and typo check](images/08/120-copilot-confirm-typo.png)
+> Can you update 1000300 to Holger Bruchelt - Test
 
-After the corrected request, Copilot asks for permission to run the update tool:
+Cowork identifies the person's name fields, proposes `FirstName = Holger` and `LastName = Bruchelt - Test`, and asks permission to call **`patch_A_BusinessPartner_BusinessPartner`**. Review the partner number and proposed values before approving. For an organization, use `OrganizationBPName1` instead; don't set the computed `BusinessPartnerFullName`.
 
-![Copilot: permission for the update tool](images/08/121-copilot-update-tool-permission.png)
+![Cowork: PATCH tool permission showing partner 1000300 and the proposed first and last names](images/08/125-cowork-patch-permission.png)
 
-…and displays a reported update result:
+**Read back to verify — not just update and assume success.** After the PATCH call, Cowork makes a **separate `get_A_BusinessPartner_BusinessPartner` call for the same partner**. The permission card shows the fields requested for verification: `FirstName`, `LastName`, `BusinessPartnerFullName`, `LastChangeDate`, `LastChangeTime` and `LastChangedByUser`, along with the partner number.
 
-![Copilot: reported update result for business partner 10102](images/08/122-copilot-update-success.png)
+![Cowork: additional GET after PATCH to read the name and change information back from SAP](images/08/126-cowork-read-back-permission.png)
 
-> 💡 **Verify your own connection separately.** Check that the permission card names `patch_A_BusinessPartner_BusinessPartner`, correlate the request with the Integration Suite message monitor for `/bp-mcp` and the backend call in Cloud Connector, then read the partner again to verify the changed fields and `LastChangedByUser`. The interaction screenshots alone don't establish which backend route executed the update.
+Cowork then compares the returned values with the requested changes and reports the before/after names. The response explicitly says it checked the record afterwards to confirm the change was saved, and reports SAP user **`HOBRUCHE`** as the changer:
+
+![Cowork: verified before and after names, with the change recorded under the signed-in SAP user](images/08/127-cowork-update-verified.png)
+
+> **The important pattern is read → confirm → PATCH → read again → compare.** A successful update can have an empty response body; it doesn't by itself prove the intended values were saved. The included skill requires the additional read and instructs Cowork to report a failed verification if the read fails or the values differ, rather than claiming success. SAP authorizations and host tool permissions remain the enforcement.
+
+Check that the tool cards name this plugin's `patch_A_BusinessPartner_BusinessPartner` and `get_A_BusinessPartner_BusinessPartner`. For backend tracing, correlate the request with the Integration Suite message monitor for `/bp-mcp` and the backend call in Cloud Connector. Restore the demo record after testing.
 
 > 💡 **Confirmations in Cowork:** Cowork decides from the MCP tool annotations (`readOnlyHint`, `destructiveHint`) whether a call needs the user's confirmation; tools without annotations are treated as destructive. The tools generated by Integration Suite don't carry annotations, so expect confirmations for the read tools too (rolled out progressively for non-Microsoft MCP servers).
 
