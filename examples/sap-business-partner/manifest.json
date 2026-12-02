@@ -1,0 +1,46 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.29/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.29",
+  "version": "1.0.0",
+  "id": "00000000-0000-4000-8000-000000000000",
+  "developer": {
+    "name": "Your organization",
+    "websiteUrl": "https://example.com",
+    "privacyUrl": "https://example.com/privacy",
+    "termsOfUseUrl": "https://example.com/terms"
+  },
+  "name": {
+    "short": "SAP Business Partner",
+    "full": "SAP Business Partner - Integration Suite SSO"
+  },
+  "description": {
+    "short": "Search, read and update SAP business partners as the signed-in user.",
+    "full": "Searches, reads and updates SAP S/4HANA business partners through the SAP Integration Suite MCP server. Uses the user's OAuth connection and principal propagation to SAP. The included skill requires explicit confirmation before updates and verifies changes by reading the partner again."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#0078D4",
+  "validDomains": ["integration.example.com"],
+  "agentConnectors": [
+    {
+      "id": "sap-bp-integration-suite",
+      "displayName": "SAP Business Partner - Integration Suite",
+      "description": "Searches, reads and updates SAP S/4HANA business partners via Integration Suite as the signed-in user. Updates use PATCH and require user confirmation and a read-back check.",
+      "toolSource": {
+        "remoteMcpServer": {
+          "mcpServerUrl": "https://integration.example.com/bp-mcp",
+          "authorization": {
+            "type": "OAuthPluginVault",
+            "referenceId": "YOUR_TEAMS_OAUTH_REFERENCE_ID"
+          },
+          "mcpToolDescription": {
+            "file": "toolDescription.json"
+          }
+        }
+      }
+    }
+  ],
+  "agentSkills": [{"folder": "./skills/sap-business-partner"}]
+}

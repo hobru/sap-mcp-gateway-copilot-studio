@@ -47,7 +47,7 @@ Part 7 returns to Integration Suite and adds the missing write path. A URL-based
 - [`integration-packages/`](./integration-packages/) — importable SAP Integration Suite content packages — example Sales / Finance / Procurement MCP Gateway flows, 1:1 with the 21 connectors (Part 5).
 - [`architecture-pp-flow.svg`](./assets/architecture-pp-flow.svg) — sequence diagram of the Part 4 end-to-end principal-propagation authentication flow.
 - [`architecture-bp-sso-update.svg`](./assets/architecture-bp-sso-update.svg) — Part 8 sign-in and runtime architecture, from Copilot clients to S/4HANA updates as the real user ([editable Excalidraw source](./assets/architecture-bp-sso-update.excalidraw)).
-- [`toolDescription.json`](./examples/sap-business-partner/toolDescription.json) · [`SAP Business Partner skill`](./examples/sap-business-partner/skills/sap-business-partner/SKILL.md) — curated tool descriptions and a confirmation-first skill for the Microsoft 365 Copilot plugin (Part 8).
+- [Cowork sample packages and setup](./examples/sap-business-partner/README.md) — downloadable ZIP templates with placeholders, manifest, icons, tool descriptions and a skill for **confirm → update → read back → verify** (Part 8).
 
 > The `.http` files ship with **placeholders only** — never commit real client secrets or authorization codes.
 

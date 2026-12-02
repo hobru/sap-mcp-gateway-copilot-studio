@@ -45,10 +45,16 @@ so SAP authorizations and the change history apply to that user.
 3. Call `patch_A_BusinessPartner_BusinessPartner` with `BusinessPartner` and
    `requestBody: { "d": { <only the fields to change> } }`.
    - An organization's name is `OrganizationBPName1` (and `OrganizationBPName2`).
+     For a person (`BusinessPartnerCategory = 1`), use `FirstName` and `LastName`.
      `BusinessPartnerFullName` can't be set directly.
    - Send only the fields that change. Never send read-only fields such as
      CreatedByUser, LastChangedByUser, LastChangeDate or ETag.
-4. Read the partner again and report the new values and `LastChangedByUser`.
+4. Make a separate call to `get_A_BusinessPartner_BusinessPartner` after the
+   update. Compare the returned field values with the confirmed changes and
+   report the verified values and `LastChangedByUser`. An empty successful
+   update response alone is not verification. If the read fails or the values
+   differ, explicitly report that verification failed; do not claim success
+   or automatically repeat the update.
 
 ## Errors
 

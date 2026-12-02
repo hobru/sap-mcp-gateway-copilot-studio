@@ -20,14 +20,15 @@
       "inputSchema": {
         "type": "object",
         "properties": {
-          "BusinessPartner": { "type": "string", "maxLength": 10, "description": "Business partner number, e.g. 10102" }
+          "BusinessPartner": { "type": "string", "maxLength": 10, "description": "Business partner number, e.g. 10102" },
+          "select": { "type": "array", "items": { "type": "string" }, "description": "Properties to return; for verification include the changed fields, BusinessPartner and LastChangedByUser" }
         },
         "required": ["BusinessPartner"]
       }
     },
     {
       "name": "patch_A_BusinessPartner_BusinessPartner",
-      "description": "Changes central data of one SAP S/4HANA business partner. Only the fields sent in requestBody.d are changed; all other fields stay as they are. For an organization's name use OrganizationBPName1 (BusinessPartnerFullName can't be set directly). Confirm the change with the user before calling this tool.",
+      "description": "Changes central data of one SAP S/4HANA business partner. Only the fields sent in requestBody.d are changed; all other fields stay as they are. Use OrganizationBPName1 for organizations or FirstName/LastName for persons, not BusinessPartnerFullName. Confirm before calling, then read the partner again to verify the saved values.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -39,6 +40,8 @@
               "d": {
                 "type": "object",
                 "properties": {
+                  "FirstName": { "type": "string", "maxLength": 40, "description": "First name of a person" },
+                  "LastName": { "type": "string", "maxLength": 40, "description": "Last name of a person" },
                   "OrganizationBPName1": { "type": "string", "maxLength": 40, "description": "Name 1 of an organization" },
                   "OrganizationBPName2": { "type": "string", "maxLength": 40, "description": "Name 2 of an organization" },
                   "SearchTerm1": { "type": "string", "maxLength": 20, "description": "Search term 1" },
