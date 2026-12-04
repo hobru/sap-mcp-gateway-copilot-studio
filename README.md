@@ -8,6 +8,8 @@ Part 7 returns to Integration Suite and adds the missing write path. A URL-based
 
 **Part 8 brings it all together: a full end-to-end SSO update scenario.** From Copilot Studio sign-in to the Business Partner change in S/4HANA, calls execute as the **signed-in user's mapped SAP user**, with that user recorded in the change history. It replaces the public backend URL and shared communication user with **BTP destination discovery**, **Cloud Connector**, and **Principal Propagation**. **XSUAA** issues the token after sign-in via IAS federated to Entra ID; the OData receiver handles CSRF for updates. The chapter also describes a Microsoft 365 Copilot plugin with a skill.
 
+**Part 9 moves to RFC purchase-order BAPIs:** start with a configured-user RFC destination and one read tool, configure OAuth, then switch the same MCP server to principal propagation before adding create and update. Test each stage in Bruno before connecting Copilot Studio. Contextual collapsible sections explain initial connectivity, OAuth, and the complete SNC/SSO setup, including CryptoLib/PSE commands. Screenshots cover the setup, Bruno tests, Copilot onboarding, a Copilot read-tool trace, and a response reporting an update; explicit confirmation, independent persistence checks, and per-user identity verification remain required gates.
+
 > The principal-propagation / SSO steps shown here aren't limited to the MCP Gateway — the same identity chain (SAP IAS → Cloud Connector → X.509 → real ABAP user) applies to **any service running on SAP BTP** that fronts an on-premise backend. Using **SAP API Management** (with the **Integration Cell**) instead of the MCP Gateway would be another obvious choice.
 
 | # | Guide | What it adds | Identity at the gateway | Video |
@@ -20,6 +22,7 @@ Part 7 returns to Integration Suite and adds the missing write path. A URL-based
 | 6 | [Your own ABAP MCP server (`zmcp2`) via the BTP Router](./guides/06-abap-mcp-server-btp-router.md) | Run the MCP server **inside ABAP** ([`abap-ai/mcp2`](https://github.com/abap-ai/mcp2)) and front it with the [BTP Router](https://github.com/hobru/CAP-Routing-App) — a lighter alternative to the Integration Suite MCP Gateway | Real user — **SAP IAS**, propagated to the **real ABAP user** on-prem | [▶️ watch](https://youtu.be/az4TIbpmMFI) |
 | 7 | [Business Partner updates through an OData API artifact](./guides/07-business-partner-updates.md) | Use a URL-based OData receiver with stored backend credentials and automatic **CSRF-token handling**, prove GET + PATCH, then expose both as MCP tools | Real user at the gateway; dedicated **SAP communication user** in the backend | [▶️ watch](https://www.youtube.com/watch?v=jP9r2HfOgyI) |
 | 8 | [Full end-to-end SSO updates via a BTP destination](./guides/08-business-partner-api-via-destination.md) | **Full end-to-end SSO update scenario:** Copilot Studio → MCP → OData API → Cloud Connector → S/4HANA, with reads and writes as the signed-in user | Real user — **XSUAA**, sign-in via **IAS → Entra ID**, propagated to the **real ABAP user** on-prem | — |
+| 9 | [One RFC MCP server for purchase-order read, create, and update](./guides/09-purchase-orders-rfc-mcp.md) | RFC SNC setup and three BAPI tools on one server; Bruno tests, Copilot onboarding, read/update examples, and write safeguards | **XSUAA**, sign-in via **IAS → Entra ID**, propagated through **RFC SNC / X.509** to the mapped SAP user | — |
 
 ## Where to start
 
@@ -30,6 +33,7 @@ Part 7 returns to Integration Suite and adds the missing write path. A URL-based
 - **Want to run the MCP server inside ABAP instead?** **Part 6** uses the [`abap-ai/mcp2`](https://github.com/abap-ai/mcp2) SDK plus the [BTP Router](https://github.com/hobru/CAP-Routing-App) — a fast, lighter path for trials and PoCs that reuses the same identity chain.
 - **Want to add updates while keeping user sign-in at the gateway?** **Part 7** reuses the Entra ID-federated IAS authentication from Part 3, uses stored credentials for the backend call, and delegates CSRF-token handling to a URL-based OData API artifact.
 - **Want the full end-to-end SSO update scenario?** **Part 8** connects Copilot Studio to S/4HANA for reads and updates as the real SAP user, using catalog discovery, XSUAA-based sign-in and Principal Propagation through Cloud Connector — without a public backend URL or shared runtime SAP user.
+- **Want purchase-order tools backed by RFC/BAPIs?** **Part 9** builds one MCP server for read, create, and update, starting with a configured-user baseline before adding SNC/X.509 principal propagation and Copilot Studio.
 
 ## Supporting artifacts
 
