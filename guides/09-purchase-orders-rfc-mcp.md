@@ -1017,6 +1017,15 @@ Rerun the read-back from step 7.2 using a new request ID. Confirm **`createdPo` 
 
 ### 8.2 Change quantity from 51 to 55
 
+> [!IMPORTANT]
+> **Editing is not spending approval.** A buyer may change 51 units to 55 without authority to approve the extra cost. Agent confirmation does not replace SAP approval.
+>
+> An approval-aware agent would show the buyer the current order value, proposed value, and additional cost before submitting the change. Afterwards, it would retrieve SAP's saved value and approval status, including whose approval is still needed where available. **This tutorial does not yet implement or test that behavior.**
+>
+> If further approval is required, **SAP must block supplier transmission** until it is complete. Successful `BAPI_PO_CHANGE` execution is not approval; reapproval depends on configured tolerances/workflow restart rules.
+>
+> **Not tested here:** use a buyer who can edit but cannot approve the increase; verify pending approval and blocked output. `BAPI_PO_GETRELINFO` is a read-only candidate for classic release information, not necessarily named approvers; Flexible Workflow needs a supported workflow/status interface. Keep approval execution outside the buyer agent. See [SAP release procedures](https://learning.sap.com/courses/exploring-operational-procurement-in-sap-s-4hana/processing-release-procedures-for-purchase-orders_b4d10eab-5570-4b08-b90f-e236ddddb2ae).
+
 Use this minimal item-quantity change request, matching it to your generated schema:
 
 ```json
@@ -1050,7 +1059,7 @@ Use this minimal item-quantity change request, matching it to your generated sch
 }
 ```
 
-Submit once and inspect all `RETURN` messages. If your document requires explicit schedule-line adjustments, use the actual lines and the generated `POSCHEDULE`/`POSCHEDULEX` schema after reviewing the business requirement; do not blindly overwrite multiple delivery schedules with a one-line example. That is a backend purchasing requirement, not a reason to create a different MCP server.
+Submit once and inspect all `RETURN` messages. If schedule-line changes are required, use the actual lines and generated `POSCHEDULE`/`POSCHEDULEX` schema; do not overwrite multiple schedules with a one-line example.
 
 ![Bruno BAPI_PO_CHANGE request setting the created PO item quantity to 55](images/09/po-bruno-change-quantity-55.png)
 
