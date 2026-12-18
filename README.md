@@ -26,14 +26,14 @@ Part 7 returns to Integration Suite and adds the missing write path. A URL-based
 
 ## Where to start
 
-- **New here?** Begin with **Part 1** to build the MCP server, then follow the series in order.
-- **Already have the MCP server?** Jump to **Part 2** (Entra ID) or **Part 3** (SAP IAS).
-- Parts 2 and 3 give the same result at the gateway — *user context* — but only the **IAS** token (Part 3) can travel further into SAP for on-prem principal propagation.
-- **Want end-to-end user identity into your own SAP backend?** **Part 4** builds directly on Part 3 — same front door, real on-prem execution as the signed-in user.
-- **Want to run the MCP server inside ABAP instead?** **Part 6** uses the [`abap-ai/mcp2`](https://github.com/abap-ai/mcp2) SDK plus the [BTP Router](https://github.com/hobru/CAP-Routing-App) — a fast, lighter path for trials and PoCs that reuses the same identity chain.
-- **Want to add updates while keeping user sign-in at the gateway?** **Part 7** reuses the Entra ID-federated IAS authentication from Part 3, uses stored credentials for the backend call, and delegates CSRF-token handling to a URL-based OData API artifact.
-- **Want the full end-to-end SSO update scenario?** **Part 8** connects Copilot Studio to S/4HANA for reads and updates as the real SAP user, using catalog discovery, XSUAA-based sign-in and Principal Propagation through Cloud Connector — without a public backend URL or shared runtime SAP user.
-- **Want purchase-order tools backed by RFC/BAPIs?** **Part 9** builds one MCP server for read, create, and update, starting with a configured-user baseline before adding SNC/X.509 principal propagation and Copilot Studio.
+- 🚀 **New here?** Begin with **[Part 1](./guides/01-integration-suite.md)** to build the MCP server, then follow the series in order.
+- 🔑 **Already have the MCP server?** Jump to **[Part 2](./guides/02-entra-id.md)** (Entra ID) or **[Part 3](./guides/03-sap-ias.md)** (SAP IAS).
+- 💡 **Which sign-in path should you choose?** Both give you *user context* at the gateway, but only the **IAS** token from Part 3 supports on-prem principal propagation.
+- 🔗 **Want end-to-end user identity into your own SAP backend?** **[Part 4](./guides/04-principal-propagation.md)** builds directly on Part 3 — same front door, real on-prem execution as the signed-in user.
+- ⚙️ **Want to run the MCP server inside ABAP instead?** **[Part 6](./guides/06-abap-mcp-server-btp-router.md)** uses the [`abap-ai/mcp2`](https://github.com/abap-ai/mcp2) SDK plus the [BTP Router](https://github.com/hobru/CAP-Routing-App) — a fast, lighter path for trials and PoCs that reuses the same identity chain.
+- ✏️ **Want to add updates while keeping user sign-in at the gateway?** **[Part 7](./guides/07-business-partner-updates.md)** reuses the Entra ID-federated IAS authentication from Part 3, uses stored credentials for the backend call, and delegates CSRF-token handling to a URL-based OData API artifact.
+- 🛡️ **Want the full end-to-end SSO update scenario?** **[Part 8](./guides/08-business-partner-api-via-destination.md)** connects Copilot Studio to S/4HANA for reads and updates as the real SAP user, using catalog discovery, XSUAA-based sign-in and Principal Propagation through Cloud Connector — without a public backend URL or shared runtime SAP user.
+- 📦 **Want purchase-order tools backed by RFC/BAPIs?** **[Part 9](./guides/09-purchase-orders-rfc-mcp.md)** builds one MCP server for read, create, and update, starting with a configured-user baseline before adding SNC/X.509 principal propagation and Copilot Studio.
 
 ## Supporting artifacts
 
